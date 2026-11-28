@@ -479,29 +479,33 @@
                         <a href="{{ route('customer.profile') }}" class="btn btn-sm rounded-pill px-3 fw-bold" style="border: 1.5px solid #4A9A58; color: #4A9A58;">Change my location</a>
                     </div>
                 @else
-                <div class="d-flex justify-content-between align-items-center mb-3 mt-5">
-                    <h5 class="fw-bold text-dark mb-0">Categories</h5>
-                    <a href="{{ url('/explore-categories') }}" class="text-success text-decoration-none fw-bold" style="font-size: 0.85rem;">View All <i class="fa-solid fa-chevron-right ms-1" style="font-size: 0.7rem;"></i></a>
+                <div class="cat-band">
+                <div class="cat-head">
+                    <h5>Categories</h5>
+                    <a href="{{ url('/explore-categories') }}" class="cat-all">View all <i class="fa-solid fa-arrow-right ms-1" style="font-size: .72rem;"></i></a>
                 </div>
-                <div class="row g-3 pb-4">
+                <div class="cat-grid pb-4">
                     @forelse($mobileCategories as $category)
-                    <div class="col-4">
-                        <a href="{{ route('category.show', $category->uuid) }}" class="text-decoration-none">
-                            <div class="bg-white p-2 rounded-4 shadow-sm text-center border border-light h-100 d-flex flex-column justify-content-center align-items-center transition-all" style="min-height: 110px;">
+                    <div class="cat-cell">
+                        <a href="{{ route('category.show', $category->uuid) }}" class="text-decoration-none d-block h-100">
+                            <div class="cat-tile">
+                                <div class="cat-pic">
                                 @if($category->image)
-                                    <img src="{{ asset($category->image) }}" alt="{{ $category->title }}" style="width: 50px; height: 50px; object-fit: contain; margin-bottom: 12px;">
+                                    <img src="{{ asset($category->image) }}" alt="{{ $category->title }}" loading="lazy">
                                 @else
-                                    <i class="fa-solid fa-box-open text-muted fs-2 mb-2"></i>
+                                    <i class="fa-solid fa-box-open"></i>
                                 @endif
-                                <h6 class="fw-bold text-dark mb-0" style="font-size: 0.8rem; line-height: 1.2;">{{ $category->title }}</h6>
+                                </div>
+                                <h6>{{ $category->title }}</h6>
                             </div>
                         </a>
                     </div>
                     @empty
-                    <div class="col-12 text-center text-muted">
+                    <div class="text-center text-muted" style="grid-column: 1 / -1;">
                         <small>No categories available.</small>
                     </div>
                     @endforelse
+                </div>
                 </div>
                 @endif
 

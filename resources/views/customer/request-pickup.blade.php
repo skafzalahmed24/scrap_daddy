@@ -1469,15 +1469,27 @@
             btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-1"></i> Locating...';
             if ("geolocation" in navigator) {
                 navigator.geolocation.getCurrentPosition(function(position) {
-                    fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${position.coords.latitude}&lon=${position.coords.longitude}&zoom=18`, {
+                    fetch("{{ url('/places/reverse') }}?lat=" + position.coords.latitude + '&lon=' + position.coords.longitude, { headers: { 'Accept': 'application/json' } })
+                        .then(r => r.json()).catch(() => null).then(g => {
+                            if (g && g.status === 1 && g.data && g.data.display_name) {
+                                document.getElementById('pickup_location').value = g.data.display_name;
+                                const gz = String(g.data.postcode || '').replace(/\D/g, '').slice(0, 6);
+                                if (gz.length === 6) { pinInput.value = gz; checkPin(gz); }
+                                else { renderPinStatus(false, 'We could not detect your PIN code. Please enter it manually.'); pinInput.focus(); }
+                                btn.innerHTML = originalText;
+                                return null;
+                            }
+                            return fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${position.coords.latitude}&lon=${position.coords.longitude}&zoom=18`, {
                         headers: { 'Accept-Language': 'en-US,en;q=0.9' }
                     })
-                        .then(r => r.json()).then(data => {
+                        .then(r => r ? r.json() : null).then(data => {
+                            if (!data) return;
                             if(data && data.display_name) document.getElementById('pickup_location').value = data.display_name;
                             const detectedPin = data && data.address && data.address.postcode ? String(data.address.postcode).replace(/\D/g, '').slice(0, 6) : '';
                             if (detectedPin.length === 6) { pinInput.value = detectedPin; checkPin(detectedPin); }
                             else { renderPinStatus(false, 'We could not detect your PIN code. Please enter it manually.'); pinInput.focus(); }
                             btn.innerHTML = originalText;
+                        }).catch(() => { btn.innerHTML = originalText; showLocationError('Failed to get address from coordinates.'); });
                         }).catch(() => { btn.innerHTML = originalText; showLocationError('Failed to get address from coordinates.'); });
                 }, (error) => { 
                     btn.innerHTML = originalText; 
@@ -1502,8 +1514,15 @@
             const hide = () => { box.style.display = 'none'; box.innerHTML = ''; };
             const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-            // Photon (OpenStreetMap data) finds localities even with partial / misspelt words; Nominatim is the backup
+            // Google (through our server, so the key stays private) first; Photon / Nominatim (OpenStreetMap) are the backup
             async function searchPlaces(q) {
+                try {
+                    const g = await fetch("{{ url('/places/suggest') }}?q=" + encodeURIComponent(q), { headers: { 'Accept': 'application/json' } });
+                    const gj = await g.json();
+                    if (gj && gj.status === 1 && Array.isArray(gj.data) && gj.data.length) {
+                        return gj.data.map(x => ({ display_name: x.display_name, place_id: x.place_id, address: { postcode: '' } }));
+                    }
+                } catch (e) {}
                 try {
                     const r = await fetch('https://photon.komoot.io/api/?limit=8&lang=en&bbox=68.1,6.5,97.5,35.7&q=' + encodeURIComponent(q));
                     const j = await r.json();
@@ -1547,9 +1566,21 @@
                 lastQuery = place.display_name;
                 input.value = place.display_name;
                 hide();
-                const zip = place.address && place.address.postcode ? String(place.address.postcode).replace(/\D/g, '').slice(0, 6) : '';
-                if (zip.length === 6) { pinInput.value = zip; checkPin(zip); }
-                else { pinInput.value = ''; renderPinStatus(null, ''); renderPinStatus(false, 'Please enter the PIN code for this address.'); pinInput.focus(); }
+                const apply = function () {
+                    const zip = place.address && place.address.postcode ? String(place.address.postcode).replace(/\D/g, '').slice(0, 6) : '';
+                    if (zip.length === 6) { pinInput.value = zip; checkPin(zip); }
+                    else { pinInput.value = ''; renderPinStatus(null, ''); renderPinStatus(false, 'Please enter the PIN code for this address.'); pinInput.focus(); }
+                };
+                if (place.place_id) {
+                    fetch("{{ url('/places/detail') }}?place_id=" + encodeURIComponent(place.place_id), { headers: { 'Accept': 'application/json' } })
+                        .then(r => r.json()).then(d => {
+                            if (d && d.status === 1 && d.data) {
+                                if (d.data.display_name) { lastQuery = d.data.display_name; input.value = d.data.display_name; }
+                                place.address = { postcode: d.data.postcode || '' };
+                            }
+                            apply();
+                        }).catch(apply);
+                } else { apply(); }
             });
 
             document.addEventListener('click', e => { if (!e.target.closest('#addrSuggest') && e.target !== input) hide(); });

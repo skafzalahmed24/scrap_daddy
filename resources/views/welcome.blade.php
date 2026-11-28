@@ -259,53 +259,34 @@
     
 
     <!-- Categories Section -->
-    <section id="categories" class="categories-section">
+    <section id="categories" class="categories-section" style="background: none; padding: 0;">
         <div class="container">
-            <div class="d-flex justify-content-between align-items-center mb-4">
-                <h3 class="section-heading mb-0">Categories</h3>
-                <a href="{{ route('categories.explore') }}" class="btn rounded-pill px-4 fw-bold shadow-sm" style="border: 2px solid var(--primary-green); color: var(--primary-green); background: white; transition: all 0.3s;" onmouseover="this.style.background='var(--primary-green)'; this.style.color='white';" onmouseout="this.style.background='white'; this.style.color='var(--primary-green)';">View More <i class="fa-solid fa-arrow-right ms-1"></i></a>
+            <div class="cat-band">
+                <div class="cat-head">
+                    <h3>Categories</h3>
+                    <a href="{{ route('categories.explore') }}" class="cat-all">View all <i class="fa-solid fa-arrow-right ms-1" style="font-size: .72rem;"></i></a>
+                </div>
+                <div class="cat-grid">
+                    @forelse($categories as $category)
+                    <div class="cat-cell">
+                        <a href="{{ route('category.show', $category->uuid) }}" class="text-decoration-none d-block h-100">
+                            <div class="cat-tile">
+                                <div class="cat-pic">
+                                    @if($category->image)
+                                        <img src="{{ asset($category->image) }}" alt="{{ $category->title }}" loading="lazy">
+                                    @else
+                                        <i class="fa-solid fa-recycle"></i>
+                                    @endif
+                                </div>
+                                <h6>{{ $category->title }}</h6>
+                            </div>
+                        </a>
+                    </div>
+                    @empty
+                    <div class="text-center text-muted" style="grid-column: 1 / -1;"><small>No categories available.</small></div>
+                    @endforelse
+                </div>
             </div>
-            
-            <div class="categories-grid position-relative">
-                @forelse($categories as $category)
-                <a href="{{ route('category.show', $category->uuid) }}" class="category-circle-item text-decoration-none">
-                    <div class="category-circle">
-                        @if($category->image)
-                            <img src="{{ asset($category->image) }}" alt="{{ $category->title }}">
-                        @else
-                            <i class="fa-solid fa-recycle"></i>
-                        @endif
-                    </div>
-                    <span class="category-name">{{ $category->title }}</span>
-                </a>
-                @empty
-                <div class="category-circle-item">
-                    <div class="category-circle" style="border-color: #ffe69c;">
-                        <i class="fa-solid fa-laptop text-warning"></i>
-                    </div>
-                    <span class="category-name">E-Waste</span>
-                </div>
-                <div class="category-circle-item">
-                    <div class="category-circle" style="border-color: #d3d6d8;">
-                        <i class="fa-solid fa-car text-secondary"></i>
-                    </div>
-                    <span class="category-name">Metals</span>
-                </div>
-                <div class="category-circle-item">
-                    <div class="category-circle" style="border-color: #badbcc;">
-                        <i class="fa-solid fa-newspaper text-success"></i>
-                    </div>
-                    <span class="category-name">Paper</span>
-                </div>
-                <div class="category-circle-item">
-                    <div class="category-circle" style="border-color: #b6effb;">
-                        <i class="fa-solid fa-bottle-water text-info"></i>
-                    </div>
-                    <span class="category-name">Plastic</span>
-                </div>
-                @endforelse
-                
-                <!-- Extra padding element to prevent last item cutoff in flex scroll -->
         </div>
     </section>
 

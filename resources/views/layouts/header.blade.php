@@ -18,6 +18,7 @@
                             class="fa-solid fa-user-plus me-1"></i> Register</a>
                 </div>
                 <div class="header-actions d-none" id="desktopUserActions">
+                    <a href="{{ url('/customer/notifications') }}" class="hdr-bell" aria-label="Notifications"><i class="fa-regular fa-bell"></i><span class="hdr-bell-badge d-none" data-bell-badge>0</span></a>
                     <a href="{{ route('customer.home') }}" class="btn btn-header-outline"><i class="fa-solid fa-gauge-high me-1"></i>
                         Dashboard</a>
                     <button onclick="logoutCustomer()" class="btn btn-create-account bg-danger border-danger"><i
@@ -97,6 +98,7 @@
                             class="fa-solid fa-user-plus me-1"></i> Register</a>
                 </div>
                 <div class="d-flex flex-column gap-3 d-none" id="mobileUserActions">
+                    <a href="{{ url('/customer/notifications') }}" class="btn btn-header-outline w-100 text-center"><i class="fa-regular fa-bell me-1"></i> Notifications <span class="hdr-bell-badge hdr-bell-inline d-none" data-bell-badge>0</span></a>
                     <a href="{{ route('customer.home') }}" class="btn btn-header-outline w-100 text-center"><i
                             class="fa-solid fa-gauge-high me-1"></i> Dashboard</a>
                     <button onclick="logoutCustomer()"
@@ -110,6 +112,33 @@
 </nav>
 
 <!-- Auth State Script -->
+<style>
+    .hdr-bell { position: relative; width: 42px; height: 42px; border-radius: 50%; border: 1.5px solid #cfe5d2; background: #fff; color: #2b7a3d; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; font-size: 1.05rem; }
+    .hdr-bell:hover { background: #eef7ef; color: #2b7a3d; }
+    .hdr-bell-badge { position: absolute; top: -4px; right: -4px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 999px; background: #e5484d; color: #fff; font-size: .68rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; border: 2px solid #fff; }
+    .hdr-bell-inline { position: static; display: inline-flex; margin-left: 6px; border: 0; }
+</style>
+<script>
+    // red badge on the bell: how many notifications are unread (refreshes every minute)
+    (function () {
+        function paint(n) { document.querySelectorAll('[data-bell-badge]').forEach(function (b) { b.textContent = n > 99 ? '99+' : n; b.classList.toggle('d-none', !(n > 0)); }); }
+        window.sdSetBadge = paint;
+        function load() {
+            var t = localStorage.getItem('auth_token'); if (!t) return;
+            fetch("{{ url('/api/customer/notifications/unread-count') }}", { method: 'POST', headers: { 'Accept': 'application/json', 'Authorization': 'Bearer ' + t } })
+                .then(function (r) { return r.json(); }).then(function (d) {
+                    if (!d || d.status !== 1) return;
+                    var n = d.data.unread_count || 0, prev = parseInt(sessionStorage.getItem('sd_unread') || '-1', 10);
+                    paint(n);
+                    // a new notification arrived since the last check: play the notification sound (browsers may block it until the page was clicked once)
+                    if (prev >= 0 && n > prev) { try { new Audio("{{ asset('sounds/notification.mp3') }}").play().catch(function () {}); } catch (e) {} }
+                    sessionStorage.setItem('sd_unread', n);
+                }).catch(function () {});
+        }
+        document.addEventListener('DOMContentLoaded', load);
+        setInterval(load, 60000);
+    })();
+</script>
 <script>
     document.addEventListener('DOMContentLoaded', function () {
         const token = localStorage.getItem('auth_token');

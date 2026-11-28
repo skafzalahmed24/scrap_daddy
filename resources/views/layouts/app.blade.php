@@ -23,7 +23,7 @@
     <link rel="stylesheet" href="{{ asset('css/welcome.css') }}">
 
     @include('partials.pwa-head')
-    <link rel="stylesheet" href="{{ asset('css/modern.css') }}?v=5">
+    <link rel="stylesheet" href="{{ asset('css/modern.css') }}?v=6">
     @stack('styles')
 </head>
 

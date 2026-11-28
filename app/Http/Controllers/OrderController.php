@@ -98,6 +98,7 @@ class OrderController extends Controller
 
         // WhatsApp: alert the admin number and confirm to the customer
         \App\Services\WhatsAppService::orderBooked($order);
+        \App\Services\NotificationService::orderBooked($order);
 
         return redirect('/customer/home')->with('success', 'Confirmed! Our admin team will connect with you shortly within 24 to 48 hours to finalize the pickup.');
     }
@@ -110,6 +111,7 @@ class OrderController extends Controller
             $order->status = 'cancelled';
             $order->save();
             \App\Services\WhatsAppService::orderCancelledByCustomer($order);
+            \App\Services\NotificationService::orderStatusChanged($order, 'pending');
 
             return redirect()->back()->with('success', 'Pick-up request has been cancelled.');
         }
@@ -187,6 +189,7 @@ class OrderController extends Controller
 
         // WhatsApp: the customer hears about the new status
         \App\Services\WhatsAppService::orderStatusChanged($order, $previousStatus);
+        \App\Services\NotificationService::orderStatusChanged($order, $previousStatus);
 
         return redirect()->back()->with('success', 'Order updated.');
     }

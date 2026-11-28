@@ -55,6 +55,13 @@ Route::get('/admin/users/{uuid}', [AdminUserController::class, 'show'])->name('a
 });
 
 // Guests can browse the pickup page; logging in is asked only when they submit the request.
+// Address search (Google Places / Geocoding through the server; the page falls back to OpenStreetMap when these answer status 0)
+Route::middleware('throttle:60,1')->prefix('places')->group(function () {
+    Route::get('/suggest', [\App\Http\Controllers\PlacesController::class, 'suggest'])->name('places.suggest');
+    Route::get('/detail', [\App\Http\Controllers\PlacesController::class, 'detail'])->name('places.detail');
+    Route::get('/reverse', [\App\Http\Controllers\PlacesController::class, 'reverse'])->name('places.reverse');
+});
+
 Route::get('/customer/request-pickup', [OrderController::class, 'create'])->name('customer.orders.create');
 
 Route::get('/customer/login', function () {
@@ -94,6 +101,7 @@ Route::middleware(['auth', 'single.session'])->group(function () {
 
     Route::get('/customer/categories', [\App\Http\Controllers\HomeController::class, 'categories'])->name('customer.categories');
 
+    Route::get('/customer/notifications', fn () => view('customer.notifications'))->name('customer.notifications');
     Route::get('/customer/support', [\App\Http\Controllers\SupportController::class, 'supportPage'])->name('customer.support');
     Route::post('/customer/support/ticket', [\App\Http\Controllers\SupportController::class, 'webCreateTicket'])->name('customer.support.ticket');
     Route::get('/customer/refer', [\App\Http\Controllers\SupportController::class, 'referPage'])->name('customer.refer');

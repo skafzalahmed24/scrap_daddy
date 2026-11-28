@@ -161,7 +161,13 @@
                 body: formData
             });
 
-            const data = await response.json();
+            let data = null;
+            try { data = await response.json(); } catch (e) { data = null; }
+            // hosting firewall / server pages are not our API: show one calm sentence instead of raw text
+            const blocked = response.status === 403 || (data && data.message && /imunify|bot-protection|whitelist|captcha|access denied/i.test(data.message));
+            if (blocked || (!data && response.status >= 400)) {
+                data = { status: 0, message: response.status >= 500 ? 'The server is busy. Please try again in a moment.' : 'We could not connect to the server right now. Please try again in a moment.' };
+            }
 
             if (data && data.status === 1) {
                 if (data.data && data.data.access_token) {

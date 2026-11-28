@@ -835,6 +835,7 @@ class CustomerAuthController extends Controller
 
         // WhatsApp: alert the admin number and confirm to the customer (after the response is sent)
         \App\Services\WhatsAppService::orderBooked($order);
+        \App\Services\NotificationService::orderBooked($order);
 
         return response()->json([
             'status' => 1,

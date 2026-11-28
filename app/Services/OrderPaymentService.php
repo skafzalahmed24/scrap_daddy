@@ -362,6 +362,7 @@ class OrderPaymentService
         } else {
             $order->payment_status = 'partial';
             $order->save();
+            NotificationService::paymentReceived($order, (float) $payment->amount, false);
         }
     }
     /**
@@ -410,6 +411,7 @@ class OrderPaymentService
             }
 
             $order->save();
+            NotificationService::paymentReceived($order, (float) $order->paid_amount, true);
 
             return $order;
         });

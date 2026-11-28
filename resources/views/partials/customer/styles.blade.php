@@ -15,7 +15,11 @@
         border-radius: 16px;
         box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
         overflow: hidden;
-        height: 100%;
+        /* only as tall as its own menu (it was stretched to the whole page, so "sticky" had no room and it scrolled away) */
+        height: auto;
+        position: sticky;
+        top: 24px;
+        align-self: flex-start;
     }
 
     .sidebar-profile {

@@ -57,6 +57,13 @@ Route::prefix('customer')->group(function () {
         Route::post('/profile/phone/verify', [CustomerAuthController::class, 'confirmPhoneChange']);
         Route::post('/change-password', [CustomerAuthController::class, 'changePassword']);
         Route::post('/refresh-token', [CustomerAuthController::class, 'refreshToken']);
+        // Notifications (bell + badge) and push registration
+        Route::post('/notifications', [\App\Http\Controllers\NotificationApiController::class, 'index']);
+        Route::post('/notifications/unread-count', [\App\Http\Controllers\NotificationApiController::class, 'unreadCount']);
+        Route::post('/notifications/read', [\App\Http\Controllers\NotificationApiController::class, 'read']);
+        Route::post('/notifications/read-all', [\App\Http\Controllers\NotificationApiController::class, 'readAll']);
+        Route::post('/device-token', [\App\Http\Controllers\NotificationApiController::class, 'registerDevice']);
+        Route::post('/device-token/remove', [\App\Http\Controllers\NotificationApiController::class, 'unregisterDevice']);
         Route::post('/logout', [CustomerAuthController::class, 'logout']);
         Route::delete('/delete-account', [CustomerAuthController::class, 'deleteAccount']);
 
