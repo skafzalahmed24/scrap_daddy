@@ -80,11 +80,15 @@ class PlacesController extends Controller
                     return null;
                 }
                 $j = $res->json();
-                $zip = collect($j['addressComponents'] ?? [])->first(fn ($c) => in_array('postal_code', $c['types'] ?? []));
+                $comps = collect($j['addressComponents'] ?? []);
+                $pick = fn (array $types) => $comps->first(fn ($c) => count(array_intersect($types, $c['types'] ?? [])) > 0)['longText'] ?? '';
+                $zip = $comps->first(fn ($c) => in_array('postal_code', $c['types'] ?? []));
 
                 return [
                     'display_name' => $j['formattedAddress'] ?? '',
                     'postcode' => preg_replace('/\D/', '', $zip['longText'] ?? ''),
+                    'city' => $pick(['locality', 'administrative_area_level_2']),
+                    'state' => $pick(['administrative_area_level_1']),
                     'lat' => $j['location']['latitude'] ?? null,
                     'lon' => $j['location']['longitude'] ?? null,
                 ];

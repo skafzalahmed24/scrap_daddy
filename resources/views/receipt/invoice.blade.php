@@ -57,7 +57,7 @@
 
 <div class="page">
     <div class="head">
-        <img src="{{ asset('images/sd_logo_mark.png') }}" alt="Scrap Daddy">
+        <img src="{{ !empty($site['logo']) ? $site['logo_url'] : asset('images/sd_logo_mark.png') }}" alt="Scrap Daddy">
         <div class="t"><b>PAYMENT RECEIPT / INVOICE @if($admin)<span class="tag">ADMIN COPY</span>@endif</b><div>Pickup. Haul. Dispose.</div></div>
     </div>
 

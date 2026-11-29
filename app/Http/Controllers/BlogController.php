@@ -46,6 +46,9 @@ class BlogController extends Controller
             ['loc' => route('site.services'), 'lastmod' => null, 'freq' => 'monthly', 'prio' => '0.9'],
             ['loc' => route('site.about'), 'lastmod' => null, 'freq' => 'monthly', 'prio' => '0.6'],
             ['loc' => route('site.faqs'), 'lastmod' => null, 'freq' => 'monthly', 'prio' => '0.6'],
+            ['loc' => url('/privacy-policy'), 'lastmod' => null, 'freq' => 'yearly', 'prio' => '0.3'],
+            ['loc' => url('/terms-and-conditions'), 'lastmod' => null, 'freq' => 'yearly', 'prio' => '0.3'],
+            ['loc' => url('/help-and-support'), 'lastmod' => null, 'freq' => 'monthly', 'prio' => '0.4'],
             ['loc' => route('site.contact'), 'lastmod' => null, 'freq' => 'monthly', 'prio' => '0.6'],
         ];
         foreach ($articles as $a) {

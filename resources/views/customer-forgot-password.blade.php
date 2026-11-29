@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Forgot Password - Scrap Daddy</title>
     <!-- Favicon -->
-    <link rel="icon" type="image/x-icon" href="{{ asset('favicon_new.ico') }}">
-    <link rel="shortcut icon" type="image/x-icon" href="{{ asset('favicon_new.ico') }}">
+    <link rel="icon" href="{{ !empty($site['logo']) ? $site['logo_url'] : asset('favicon_new.ico') }}">
+    <link rel="shortcut icon" href="{{ !empty($site['logo']) ? $site['logo_url'] : asset('favicon_new.ico') }}">
     <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Bootstrap Icons -->
@@ -14,6 +14,7 @@
     <!-- Customer Auth CSS & Embedded Styles -->
     <link rel="stylesheet" href="{{ asset('css/customer-auth.css') }}?v={{ time() }}">
     @include('partials.customer.auth-styles')
+    <link rel="stylesheet" href="{{ asset('css/modern.css') }}?v={{ @filemtime(public_path('css/modern.css')) }}">
 </head>
 <body>
 
@@ -159,6 +160,5 @@
         });
     }
 </script>
-<link rel="stylesheet" href="{{ asset('css/modern.css') }}?v=5">
 </body>
 </html>

@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @push('styles')
-    <link rel="stylesheet" href="{{ asset('css/welcome.css') }}?v={{ time() }}">
+    <link rel="stylesheet" href="{{ asset('css/welcome.css') }}?v={{ @filemtime(public_path('css/welcome.css')) }}">
     <style>
         @media (max-width: 767.98px) {
             .hero-section {
@@ -99,7 +99,7 @@
                                             <h1 class="hero-title">{{ $banner->title }}</h1>
                                             <p class="hero-subtitle">{{ $banner->short_description }}</p>
                                             <div class="hero-buttons d-flex gap-3 mt-4">
-                                                <a href="{{ url('/#categories') }}" class="btn btn-primary rounded-pill shadow-sm px-4 py-2 fw-bold" style="background: var(--primary-green); border: none; color: white;"><i class="fa-solid fa-truck-fast me-2"></i> Book Pickup Now <i class="fa-solid fa-arrow-right ms-2"></i></a>
+                                                <a href="{{ $banner->cta_link ?: url('/#categories') }}" class="btn btn-primary rounded-pill shadow-sm px-4 py-2 fw-bold" style="background: var(--primary-green); border: none; color: white;"><i class="fa-solid fa-truck-fast me-2"></i> {{ $banner->cta_text ?: 'Book Pickup Now' }} <i class="fa-solid fa-arrow-right ms-2"></i></a>
                                                 <a href="{{ route('categories.explore') }}" class="btn btn-light rounded-pill shadow-sm px-4 py-2 fw-bold" style="color: var(--primary-green);"><i class="fa-solid fa-layer-group me-2"></i> Explore Categories <i class="fa-solid fa-arrow-right ms-2"></i></a>
                                             </div>
                                         </div>

@@ -7,16 +7,17 @@
     <style>
         .faq-accordion .accordion-item {
             border: 1px solid var(--border-color, #e0e0e0);
-            border-radius: 8px !important;
-            margin-bottom: 1rem;
+            border-radius: 16px !important;
+            margin-bottom: 14px;
             overflow: hidden;
             box-shadow: 0 2px 4px rgba(0,0,0,0.02);
         }
         .faq-accordion .accordion-button {
-            font-weight: 600;
+            font-weight: 700;
+            font-size: 1.05rem;
             color: var(--primary-blue, #0d2b4d);
             background-color: #fff;
-            padding: 1.2rem;
+            padding: 1.3rem 1.4rem;
             box-shadow: none !important;
         }
         .faq-accordion .accordion-button:not(.collapsed) {
@@ -27,9 +28,10 @@
             background-size: 1rem;
         }
         .faq-accordion .accordion-body {
-            color: #555;
-            line-height: 1.6;
-            padding: 1.2rem;
+            color: #475467;
+            font-size: 1rem;
+            line-height: 1.75;
+            padding: 1.2rem 1.4rem 1.4rem;
             background-color: #fafafa;
         }
     </style>
@@ -53,7 +55,7 @@
                 ])
 
                 <div class="card border-0 shadow-sm rounded-4" style="overflow: hidden; margin-top: 15px;">
-                    <div class="card-body p-4 p-md-5">
+                    <div class="card-body p-3 p-md-4">
                         
                         @if($faqs->isEmpty())
                             <div class="text-center py-5">

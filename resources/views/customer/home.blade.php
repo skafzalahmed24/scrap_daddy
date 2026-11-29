@@ -395,9 +395,6 @@
                 <!-- Dynamic Banners -->
                 @php
                     $banners = \App\Models\Banner::where('status', 1)->where('type', 'mobile')->get();
-                    if ($banners->isEmpty()) {
-                        $banners = \App\Models\Banner::where('status', 1)->get();
-                    }
                 @endphp
                 
                 <style>
@@ -421,7 +418,7 @@
                             <div class="position-relative w-100">
                                 @if($banner->uploads)
                                     <a href="{{ route('categories.explore') }}" class="d-block w-100">
-                                        <img src="{{ asset($banner->uploads) }}" class="d-block w-100 rounded-4 bn-img" alt="{{ $banner->title }}" loading="lazy" decoding="async">
+                                        <img src="{{ asset($banner->uploads) }}" class="d-block w-100 rounded-4 bn-img" alt="{{ $banner->title }}" decoding="async" @if($index === 0) fetchpriority="high" @endif>
                                     </a>
                                     <a href="{{ $banner->cta_link ?: route('customer.orders.create') }}" class="bn-cta">{{ $banner->cta_text ?: 'Book a Pickup' }} <i class="fa-solid fa-arrow-right"></i></a>
                                 @else

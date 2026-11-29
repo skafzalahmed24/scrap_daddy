@@ -5,7 +5,7 @@
  * - Everything that is not a plain GET (payments, forms, API) is never touched.
  * Bump VERSION to force clients to drop old caches.
  */
-const VERSION = 'sd-v1';
+const VERSION = 'sd-v2';   // v2: the old caches (which held outdated CSS) are dropped
 const STATIC_CACHE = 'sd-static-' + VERSION;
 const PRECACHE = ['/offline.html', '/images/pwa/icon-192.png', '/images/sd_logo_mark.png'];
 
@@ -39,6 +39,16 @@ self.addEventListener('fetch', (event) => {
 
     // never cache admin or API calls
     if (url.origin === self.location.origin && (url.pathname.startsWith('/admin') || url.pathname.startsWith('/api'))) return;
+
+    // our own CSS / JS: network first, so a new design shows on the FIRST load after an update (the cache is only the offline fallback)
+    if (url.origin === self.location.origin && /\.(?:css|js)$/i.test(url.pathname)) {
+        event.respondWith(
+            caches.open(STATIC_CACHE).then((cache) =>
+                fetch(req).then((res) => { if (res && res.status === 200) cache.put(req, res.clone()); return res; }).catch(() => cache.match(req))
+            )
+        );
+        return;
+    }
 
     // static files (own site + the CDNs we use): stale-while-revalidate
     const cdn = /(cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com|fonts\.googleapis\.com|fonts\.gstatic\.com)$/.test(url.hostname);

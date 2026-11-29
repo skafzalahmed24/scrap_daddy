@@ -400,11 +400,10 @@
     .cat-pic img { max-width: 100%; max-height: 100%; object-fit: contain; filter: drop-shadow(0 6px 8px rgba(16, 24, 40, .2)); }
     .cat-pic i { font-size: 2rem; color: #3D8B4D; }
     .cat-tile h6 { margin: 12px 0 0; font-weight: 700; font-size: .86rem; line-height: 1.25; color: #14201a; }
-    /* plain cards like the Categories page: thin border, no shadow, white picture area, every card the same size */
-    .cat-tile { box-shadow: none !important; border: 1px solid #e6eae6; border-radius: 20px; padding: 14px 12px 12px; }
-    .cat-tile:hover { border-color: #cfe5d2; }
-    .cat-cell .cat-pic, .cat-cell:nth-child(n) .cat-pic { background: #fff !important; padding: 6px; }
-    .cat-tile h6 { min-height: 2.5em; font-weight: 600; }
+    /* coloured picture squares only: no white card, no border, no shadow behind them; every tile the same size */
+    .cat-tile, .cat-tile:hover { background: transparent !important; box-shadow: none !important; border: 0 !important; padding: 0; border-radius: 0; }
+    .cat-pic { border-radius: 20px; padding: 14px; }
+    .cat-tile h6 { min-height: 2.5em; font-weight: 600; margin-top: 12px; }
     @media (max-width: 767px) { .hs-root .hs-panel, .hs-root #hsTrending, .hs-root #hsBulk, .hs-root #hsSellBulk, .hs-root #hsVehicle, .hs-root #hsOffers, .hs-root #hsKnow { padding: 24px 0 22px; } .hs-root .hs-h h5 { font-size: 1.25rem; } }
 </style>
 

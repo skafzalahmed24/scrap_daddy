@@ -233,7 +233,6 @@ a {
 .hero-content {
     color: #222222;
     max-width: 600px;
-    text-shadow: 0 0 30px rgba(255,255,255,0.9), 0 0 10px rgba(255,255,255,1);
 }
 
 .hero-title {

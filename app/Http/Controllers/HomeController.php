@@ -15,12 +15,7 @@ class HomeController extends Controller
         $webBanners = $banners->where('type', 'web')->values();
         $mobileBanners = $banners->where('type', 'mobile')->values();
 
-        if ($mobileBanners->isEmpty()) {
-            $mobileBanners = $banners;
-        }
-        if ($webBanners->isEmpty()) {
-            $webBanners = $banners;
-        }
+        // each device shows ONLY the banners made for it; with none, the page shows its built-in hero instead of the other device's banners
 
         $categories = Category::where('status', 1)->latest()->get();
         $subcategories = Subcategory::where('status', 1)->latest()->take(15)->get();

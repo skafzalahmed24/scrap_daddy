@@ -26,7 +26,7 @@
 
 <div id="sdInstall" role="dialog" aria-label="Install Scrap Daddy">
     <div class="sd-in">
-        <img src="{{ asset('images/pwa/icon-192.png') }}" alt="">
+        <img src="{{ url('/pwa-icon/192.png') }}?v={{ !empty($site['logo']) ? md5($site['logo']) : 0 }}" alt="">
         <div class="sd-t"><b>Install Scrap Daddy</b><span id="sdInstallHint">Add to your home screen for faster pickups.</span></div>
         <button type="button" class="sd-go" id="sdInstallBtn">Install</button>
         <button type="button" class="sd-x" id="sdInstallClose" aria-label="Close">&times;</button>

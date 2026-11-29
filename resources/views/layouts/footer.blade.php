@@ -80,8 +80,8 @@
                         <span class="text-muted" style="font-size: 0.85rem;">Copyright &copy; {{ date('Y') }}. All rights reserved @ {{ $site['company_name'] }}</span>
                     </div>
                     <div class="col-md-6 text-center text-md-end mt-2 mt-md-0">
-                        <a href="{{ route('page.show', 'terms-and-conditions') }}" class="text-muted text-decoration-none me-4" style="font-size: 0.85rem;">Terms & Conditions</a>
-                        <a href="{{ route('page.show', 'privacy-policy') }}" class="text-muted text-decoration-none" style="font-size: 0.85rem;">Privacy Policy</a>
+                        <a href="{{ url('/terms-and-conditions') }}" class="text-muted text-decoration-none me-4" style="font-size: 0.85rem;">Terms & Conditions</a>
+                        <a href="{{ url('/privacy-policy') }}" class="text-muted text-decoration-none" style="font-size: 0.85rem;">Privacy Policy</a>
                     </div>
                 </div>
             </div>

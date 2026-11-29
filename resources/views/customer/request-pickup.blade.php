@@ -143,6 +143,8 @@
         @media (max-width: 380px) { .step-nav .btn { padding: 0 14px; font-size: .88rem; } .step-nav { gap: 8px; } }
         /* ===== layout fixes: items always one tidy row (the "+" is no longer cropped), shorter header blocks ===== */
         .item-row { display: flex !important; align-items: center; justify-content: space-between; gap: 10px; }
+        /* the category chips and the search box hide rows with this class (a plain inline display:none lost against the rule above) */
+        .item-row.is-hidden { display: none !important; }
         .item-row > .d-flex:first-child { flex: 1 1 auto; min-width: 0; }
         .item-row .item-info h6 { overflow-wrap: anywhere; line-height: 1.25; font-size: .95rem; }
         .item-row .quantity-controls { flex: 0 0 auto; }
@@ -160,6 +162,24 @@
         .cat-hero p { font-size: .84rem; max-width: none; }
         .cat-hero img { width: 62px !important; height: 62px !important; }
         @media (max-width: 767px) { .form-container.p-4 { padding: 16px !important; } .stepper-wrapper.mb-5 { margin-bottom: 14px !important; } }
+        /* tighter still: on a phone the two top blocks are one slim line each, so the items start high on the screen */
+        .col-lg-8 > .hero-banner p { font-size: .85rem !important; }
+        @media (max-width: 767px) {
+            .container.py-4 { padding-top: 8px !important; padding-bottom: 12px !important; }
+            .col-lg-8 > .hero-banner { padding: 9px 14px !important; border-radius: 16px !important; }
+            .col-lg-8 > .hero-banner h2 { font-size: 1.05rem; margin: 0; }
+            .col-lg-8 > .hero-banner p { display: none; }
+            .cat-hero img { width: 42px !important; height: 42px !important; }
+            .cat-hero h3 { font-size: 1.05rem !important; }
+            .cat-hero p { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; font-size: .78rem; }
+            .form-container.p-4 { padding: 12px !important; }
+        }
+        @media (min-width: 768px) {
+            .col-lg-8 > .hero-banner { padding: 12px 20px !important; }
+            .col-lg-8 > .hero-banner h2 { font-size: 1.35rem; }
+            .cat-hero img { width: 64px !important; height: 64px !important; }
+            .cat-hero h3 { font-size: 1.45rem !important; }
+        }
 
         /* selected items bar: always shows how many items are in the cart */
         .sel-bar { position: fixed; left: 50%; transform: translateX(-50%); bottom: 84px; z-index: 1055; width: calc(100% - 28px); max-width: 520px; display: none; align-items: center; justify-content: space-between; gap: 10px; background: #1d2939; color: #fff; border-radius: 999px; padding: 8px 8px 8px 18px; box-shadow: 0 12px 28px rgba(0,0,0,.28); font-size: .9rem; }
@@ -275,6 +295,8 @@
                                 <style>
                                     .cat-chip{background:#e8f5e9!important;color:#3D8B4D!important;border:1.5px solid #a5d6a7!important;font-weight:600;white-space:nowrap}
                                     .cat-chip.active{background:#4A9A58!important;color:#fff!important;border-color:#4A9A58!important;box-shadow:0 4px 12px rgba(74,154,88,.28)}
+                                    .chip-n{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;margin-left:7px;border-radius:10px;background:#3D8B4D;color:#fff;font-size:.72rem;font-weight:700}
+                                    .cat-chip.active .chip-n{background:#fff;color:#3D8B4D}
                                 </style>
                                 <div class="filter-pills d-flex overflow-auto pb-2" style="white-space: nowrap;">
                                     <button type="button" class="btn btn-sm rounded-pill px-3 py-1 me-2 filter-btn cat-chip active" data-filter="All" data-title="What are you looking to sell?" data-sub="Select the items and quantities you want us to pick up" data-img="">All</button>
@@ -880,6 +902,24 @@
             });
         }
 
+        // a small number on each category chip: how many items are selected in it ("All" shows the total)
+        function updateChipCounts() {
+            const per = {}; let total = 0;
+            Object.keys(cart).forEach(k => {
+                if (!cart[k] || cart[k].quantity <= 0) return;
+                total++;
+                const row = document.querySelector('.item-row[data-uuid="' + k + '"]');
+                const c = row ? row.dataset.category : null;
+                if (c) per[c] = (per[c] || 0) + 1;
+            });
+            document.querySelectorAll('.filter-btn').forEach(b => {
+                const n = b.dataset.filter === 'All' ? total : (per[b.dataset.filter] || 0);
+                let badge = b.querySelector('.chip-n');
+                if (n > 0) { if (!badge) { badge = document.createElement('span'); badge.className = 'chip-n'; b.appendChild(badge); } badge.textContent = n; }
+                else if (badge) badge.remove();
+            });
+        }
+
         function updateCartUI() {
             document.querySelectorAll('.item-row').forEach(row => {
                 const uuid = row.dataset.uuid;
@@ -911,6 +951,7 @@
             }
             renderCustomList();
             updateSelBar();
+            updateChipCounts();
             saveCart();   // the selection survives leaving the page (e.g. Book Now pressed again)
         }
 
@@ -996,7 +1037,7 @@
                 const okCat = activeFilter === 'All' || row.dataset.category === activeFilter;
                 const okName = fuzzyMatch(row.dataset.name, rawTerm);
                 const show = okCat && okName;
-                row.style.display = show ? 'flex' : 'none';
+                row.classList.toggle('is-hidden', !show);
                 if (show) visible++;
             });
             // nothing matches what they typed: let them add it themselves

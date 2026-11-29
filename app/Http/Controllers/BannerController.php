@@ -58,7 +58,8 @@ class BannerController extends Controller
             file_put_contents($targetPath, file_get_contents($file->getRealPath()));
             @chmod($targetPath, 0644);
             
-            $data['uploads'] = 'uploads/banners/' . $filename;
+            // shrink the picture so the next slide appears at once
+            $data['uploads'] = \App\Services\BannerImage::optimize('uploads/banners/' . $filename);
         }
 
         $banner = Banner::create($data);
@@ -112,7 +113,8 @@ class BannerController extends Controller
                 @unlink(public_path($banner->uploads));
             }
 
-            $data['uploads'] = 'uploads/banners/' . $filename;
+            // shrink the picture so the next slide appears at once
+            $data['uploads'] = \App\Services\BannerImage::optimize('uploads/banners/' . $filename);
         }
 
         $banner->update($data);

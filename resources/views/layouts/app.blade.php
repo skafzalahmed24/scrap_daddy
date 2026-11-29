@@ -9,8 +9,8 @@
     @stack('meta')
 
     <!-- Favicon -->
-    <link rel="icon" type="image/x-icon" href="{{ asset('favicon_new.ico') }}">
-    <link rel="shortcut icon" type="image/x-icon" href="{{ asset('favicon_new.ico') }}">
+    <link rel="icon" href="{{ !empty($site['logo']) ? $site['logo_url'] : asset('favicon_new.ico') }}">
+    <link rel="shortcut icon" href="{{ !empty($site['logo']) ? $site['logo_url'] : asset('favicon_new.ico') }}">
 
     <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -20,10 +20,10 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <!-- Common Header & Footer CSS -->
-    <link rel="stylesheet" href="{{ asset('css/welcome.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/welcome.css') }}?v={{ @filemtime(public_path('css/welcome.css')) }}">
 
     @include('partials.pwa-head')
-    <link rel="stylesheet" href="{{ asset('css/modern.css') }}?v=6">
+    <link rel="stylesheet" href="{{ asset('css/modern.css') }}?v={{ @filemtime(public_path('css/modern.css')) }}">
     @stack('styles')
 </head>
 
@@ -63,7 +63,8 @@
             try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
             if (saved && saved.name) updateLocationText(saved.name, true);   // instant: no waiting for GPS
             // a place found in the last 30 minutes is good enough - do not ask the phone again
-            if (saved && saved.name && Date.now() - saved.at < 30 * 60 * 1000) return;
+            // a place the customer picked by hand stays; an auto-detected one is good for 30 minutes
+            if (saved && saved.name && (saved.manual || Date.now() - saved.at < 30 * 60 * 1000)) return;
 
             if (!('geolocation' in navigator)) { if (!(saved && saved.name)) updateLocationText('Set Location', false); return; }
 
@@ -127,6 +128,14 @@
     </script>
     @endauth
     @stack('scripts')
+    <script>
+        // banners: every slide is downloaded in the background right after the page loads, so clicking to the next banner shows it at once
+        window.addEventListener('load', function () {
+            document.querySelectorAll('.carousel img[loading="lazy"]').forEach(function (i) { i.loading = 'eager'; });
+            document.querySelectorAll('.carousel .carousel-item img').forEach(function (i) { var p = new Image(); p.decoding = 'async'; p.src = i.currentSrc || i.src; });
+        });
+    </script>
+    @include('partials.location-picker')
     <script>
         (function () {
             var l = document.getElementById('sdPageLoader');

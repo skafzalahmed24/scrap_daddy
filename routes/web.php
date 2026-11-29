@@ -14,6 +14,10 @@ Route::get('/about-us', [\App\Http\Controllers\SitePagesController::class, 'abou
 Route::get('/contact-us', [\App\Http\Controllers\SitePagesController::class, 'contact'])->name('site.contact');
 Route::get('/faqs', [\App\Http\Controllers\SitePagesController::class, 'faqs'])->name('site.faqs');
 Route::get('/services', [\App\Http\Controllers\SitePagesController::class, 'services'])->name('site.services');
+foreach (\App\Http\Controllers\SitePagesController::LEGAL as $slug => $def) {
+    Route::get($def[0], fn () => app(\App\Http\Controllers\SitePagesController::class)->legal($slug))->name('legal.' . $slug);
+    Route::get('/page/' . $slug, fn () => redirect($def[0], 301));
+}
 
 // Addresses of the previous website that Google still lists: send visitors (and search engines) to the right page instead of a 404
 foreach ([
@@ -61,6 +65,10 @@ Route::middleware('throttle:60,1')->prefix('places')->group(function () {
     Route::get('/detail', [\App\Http\Controllers\PlacesController::class, 'detail'])->name('places.detail');
     Route::get('/reverse', [\App\Http\Controllers\PlacesController::class, 'reverse'])->name('places.reverse');
 });
+
+// installable web app: manifest + icons follow the logo from Admin > Site Settings
+Route::get('/app-manifest.json', [\App\Http\Controllers\PwaController::class, 'manifest'])->name('pwa.manifest');
+Route::get('/pwa-icon/{size}.png', [\App\Http\Controllers\PwaController::class, 'icon'])->whereNumber('size')->name('pwa.icon');
 
 Route::get('/customer/request-pickup', [OrderController::class, 'create'])->name('customer.orders.create');
 

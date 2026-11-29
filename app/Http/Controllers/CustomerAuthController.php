@@ -743,6 +743,19 @@ class CustomerAuthController extends Controller
 
         $total_count = $query->count();
 
+        // nothing contains what was typed: try again allowing spelling mistakes ("plasic" finds Plastic)
+        if ($total_count === 0 && $request->filled('search')) {
+            $pool = Subcategory::where('status', 1);
+            if ($request->filled('category_uuid')) {
+                $pool->where('category_id', $request->category_uuid);
+            }
+            $uuids = \App\Services\FuzzySearch::match($pool->get(['uuid', 'name', 'description']), (string) $request->search);
+            if ($uuids) {
+                $query = Subcategory::where('status', 1)->whereIn('uuid', $uuids);
+                $total_count = count($uuids);
+            }
+        }
+
         $sort = 'asc';
         if ($request->has('sort') && in_array(strtolower($request->sort), ['asc', 'desc'])) {
             $sort = strtolower($request->sort);
@@ -1094,10 +1107,6 @@ class CustomerAuthController extends Controller
             ->take(5)
             ->get();
 
-        if ($banners->isEmpty() && !$request->has('type')) {
-            $banners = \App\Models\Banner::where('status', 1)->orderBy('created_at', 'desc')->take(5)->get();
-        }
-
         // Live pickups are private: only for the owner of the bearer token.
         $authUser = $request->user('sanctum');
         $livePickups = $authUser
@@ -1179,11 +1188,8 @@ class CustomerAuthController extends Controller
         if ($request->has('type') && !empty($request->type)) {
             $query->where('type', $request->type);
         } else {
-            // Default to mobile banners for customer API if available
-            $hasMobile = (clone $query)->where('type', 'mobile')->exists();
-            if ($hasMobile) {
-                $query->where('type', 'mobile');
-            }
+            // the app is a mobile screen: mobile banners only (never the website banners)
+            $query->where('type', 'mobile');
         }
 
         $total_count = $query->count();
@@ -1279,13 +1285,36 @@ class CustomerAuthController extends Controller
         $coinValue = OrderPaymentService::coinValue();
         $coins = (int) ($user->reward_coins ?? 0);
 
+        // Rewards History (same entries as the website page): coins earned and coins used, newest first
+        $history = [];
+        $orders = $user->orders()
+            ->where(function ($q) { $q->where('coins_earned', '>', 0)->orWhere('coins_redeemed', '>', 0); })
+            ->latest('id')->limit(100)->get();
+        foreach ($orders as $o) {
+            $when = $o->created_at ? $o->created_at->format('d M, Y \a\t h:i A') : '';
+            if ((int) $o->coins_earned > 0) {
+                $expires = $o->coins_expires_at ? \Carbon\Carbon::parse($o->coins_expires_at) : null;
+                $note = null;
+                if ((int) $o->available_coins > 0) {
+                    $note = $o->available_coins . ' coins remaining - ' . ($expires ? 'Expires ' . $expires->format('d M, Y') : 'Lifetime validity');
+                } elseif ($expires && $expires->isPast()) {
+                    $note = 'Expired';
+                }
+                $history[] = ['type' => 'earned', 'order_id' => $o->id, 'coins' => (int) $o->coins_earned, 'date' => $when, 'note' => $note];
+            }
+            if ((int) $o->coins_redeemed > 0) {
+                $history[] = ['type' => 'redeemed', 'order_id' => $o->id, 'coins' => (int) $o->coins_redeemed, 'date' => $when, 'note' => 'Saved Rs ' . rtrim(rtrim(number_format((float) $o->discount_applied, 2, '.', ''), '0'), '.')];
+            }
+        }
+
         return response()->json([
             'status' => 1,
             'message' => 'Reward settings fetched successfully',
             'data' => [
                 'reward_coins' => $coins,
                 'coin_value_in_rupees' => $coinValue,
-                'total_value_in_rupees' => $coins * $coinValue
+                'total_value_in_rupees' => $coins * $coinValue,
+                'history' => $history,
             ]
         ]);
     }
