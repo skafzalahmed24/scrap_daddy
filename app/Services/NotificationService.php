@@ -35,6 +35,7 @@ class NotificationService
             $n = CustomerNotification::create([
                 'user_uuid' => $userUuid, 'type' => $type, 'title' => $title, 'body' => $body, 'order_id' => $order?->id,
             ]);
+            Log::info('Push: notification #' . $n->id . ' (' . $type . ') saved for user ' . $userUuid . (FcmService::enabled() ? ' - sending push' : ' - push is OFF: ' . FcmService::whyOff()));
             if (FcmService::enabled()) {
                 $data = ['type' => $type, 'notification_id' => (string) $n->id, 'order_id' => (string) ($order?->id ?? '')];
                 app()->terminating(fn () => FcmService::toUser($userUuid, $title, $body, $data));

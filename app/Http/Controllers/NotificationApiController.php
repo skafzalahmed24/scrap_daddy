@@ -53,6 +53,7 @@ class NotificationApiController extends Controller
     public function registerDevice(Request $request)
     {
         $data = $request->validate(['token' => 'required|string|max:512', 'platform' => 'nullable|string|max:20']);
+        \Illuminate\Support\Facades\Log::info('Push: phone registered for user ' . $request->user()->uuid);
         DeviceToken::updateOrCreate(['token' => $data['token']], ['user_uuid' => $request->user()->uuid, 'platform' => $data['platform'] ?? 'android']);
 
         return response()->json(['status' => 1, 'message' => 'Device registered']);

@@ -15,6 +15,8 @@ use Illuminate\Support\Facades\Log;
  *   FIREBASE_PROJECT_ID=<project id from the Firebase console>
  *   FIREBASE_CREDENTIALS=<full path to the service-account JSON file, kept outside public/>
  * Without them nothing is sent (the in-app notification list still works).
+ *
+ * Every step writes a line to storage/logs/laravel.log that starts with "Push:", so it is easy to see why a phone did not get one.
  */
 class FcmService
 {
@@ -26,19 +28,60 @@ class FcmService
             && is_file((string) env('FIREBASE_CREDENTIALS'));
     }
 
-    /** Sends one push to every device of the customer. Never throws. */
-    public static function toUser(string $userUuid, string $title, string $body, array $data = []): void
+    /** Why push is off (for the log and the test command). */
+    public static function whyOff(): ?string
     {
+        if (!filter_var(env('FIREBASE_ENABLED', false), FILTER_VALIDATE_BOOLEAN)) {
+            return 'FIREBASE_ENABLED is not true';
+        }
+        if (!filled(env('FIREBASE_PROJECT_ID'))) {
+            return 'FIREBASE_PROJECT_ID is empty';
+        }
+        if (!filled(env('FIREBASE_CREDENTIALS'))) {
+            return 'FIREBASE_CREDENTIALS is empty';
+        }
+        if (!is_file((string) env('FIREBASE_CREDENTIALS'))) {
+            return 'FIREBASE_CREDENTIALS file not found: ' . env('FIREBASE_CREDENTIALS');
+        }
+
+        return null;
+    }
+
+    /**
+     * Sends one push to every device of the customer. Never throws.
+     *
+     * @return array{devices:int, sent:int, errors:array<int,string>}
+     */
+    public static function toUser(string $userUuid, string $title, string $body, array $data = []): array
+    {
+        $result = ['devices' => 0, 'sent' => 0, 'errors' => []];
+
         if (!self::enabled()) {
-            return;
+            $result['errors'][] = 'Push is off: ' . self::whyOff();
+            Log::info('Push: skipped - ' . self::whyOff());
+
+            return $result;
         }
         try {
+            $devices = DeviceToken::where('user_uuid', $userUuid)->get();
+            $result['devices'] = $devices->count();
+            if ($devices->isEmpty()) {
+                $result['errors'][] = 'This customer has no registered phone (they must log in on the new app, allow notifications and open Home once)';
+                Log::info('Push: no registered phone for user ' . $userUuid);
+
+                return $result;
+            }
+
             $token = self::accessToken();
             if (!$token) {
-                return;
+                $result['errors'][] = 'Google refused the service-account key (check FIREBASE_CREDENTIALS and the project)';
+                Log::warning('Push: could not get a Google access token');
+
+                return $result;
             }
+
             $project = env('FIREBASE_PROJECT_ID');
-            foreach (DeviceToken::where('user_uuid', $userUuid)->get() as $device) {
+            foreach ($devices as $device) {
                 $res = Http::withToken($token)->timeout(10)->post("https://fcm.googleapis.com/v1/projects/{$project}/messages:send", [
                     'message' => [
                         'token' => $device->token,
@@ -47,16 +90,25 @@ class FcmService
                         'android' => ['priority' => 'HIGH'],
                     ],
                 ]);
-                // a phone that uninstalled the app: forget its token
-                if ($res->status() === 404 || str_contains((string) $res->body(), 'UNREGISTERED')) {
+                if ($res->successful()) {
+                    $result['sent']++;
+                    Log::info('Push: sent to device #' . $device->id . ' of user ' . $userUuid);
+                } elseif ($res->status() === 404 || str_contains((string) $res->body(), 'UNREGISTERED')) {
+                    // a phone that uninstalled the app: forget its token
                     $device->delete();
-                } elseif (!$res->successful()) {
-                    Log::warning('FCM send failed', ['status' => $res->status(), 'body' => $res->body()]);
+                    $result['errors'][] = 'Device #' . $device->id . ' was uninstalled / unregistered (removed)';
+                    Log::info('Push: removed unregistered device #' . $device->id);
+                } else {
+                    $result['errors'][] = 'Google answered ' . $res->status() . ': ' . substr($res->body(), 0, 200);
+                    Log::warning('Push: FCM send failed', ['status' => $res->status(), 'body' => $res->body()]);
                 }
             }
         } catch (\Throwable $e) {
-            Log::warning('FCM error: ' . $e->getMessage());
+            $result['errors'][] = $e->getMessage();
+            Log::warning('Push: error - ' . $e->getMessage());
         }
+
+        return $result;
     }
 
     /** OAuth2 access token from the service account (cached for about 55 minutes). */
